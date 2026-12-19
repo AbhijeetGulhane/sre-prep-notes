@@ -76,6 +76,15 @@ cat /proc/<pid>/oom_score /proc/<pid>/oom_score_adj
 - **Direct reclaim (`pgscand`)** → allocations stall the app itself; shows as latency, not as OOM.
 - **Mitigate** → raise the limit, fix the leak, set `oom_score_adj` to protect the critical process, add swap only as a buffer.
 
+**Interview one-liners (from the Dec 18 memory mock)**
+- **Alert on `MemAvailable` and PSI, never `free`.** `free` dropping toward zero is healthy page cache.
+- **Direct reclaim shows as latency, not OOM.** Proof: `pgscan_direct` and `allocstall` in `/proc/vmstat`, `pgscand/s` in `sar -B`, PSI `some` above 0.
+- **cgroup order is low < high (throttle) < max (OOM kill).** Judge a cgroup by `memory.stat` `anon`, `memory.events` `oom_kill` and `memory.pressure`, never by `memory.current`.
+- **`swappiness=0` doesn't disable swap.** It drops page cache first and swaps anonymous memory only as a last resort.
+- **The kernel computes `oom_score`** (RSS + swap + page tables as a share of RAM, 0–1000). **`oom_score_adj`** is the knob you add to it (-1000 to +1000). The killed process may be the victim, not the cause: read the process table in the kernel log above the kill line.
+- **Sum PSS, not RSS,** for forked workers (`/proc/<pid>/smaps_rollup`, `smem -t`): copy-on-write pages are shared.
+- **Memory PSI with RAM free:** a cgroup at its own `memory.high`/`max`, page-cache refaults (`workingset_refault_file`), compaction (`compact_stall`), or one NUMA node full.
+
 ---
 
 ## 3. Disk / filesystem
