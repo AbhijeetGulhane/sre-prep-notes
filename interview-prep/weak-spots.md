@@ -80,3 +80,10 @@ Gaps found in drills and mocks, and when to re-test each one. The prep plan's we
 ```
 | X2 | <gap in one line> | Drill: `<search term>` | <found + 2 days> | | open |
 ```
+
+## 2026-12-20: WSL readiness lab quiz
+- [ ] What iptables -L -n hides (-v/-S, raw/mangle/nat tables, native nft, legacy split, ip6tables); timeout vs refused (DROP vs RST/REJECT); tcpdump to locate the drop. STUDY first, re-test Dec 22
+- [ ] iostat: first report = since boot; read r_await/w_await + aqu-sz from iostat -xz 1 5; %util is misleading on SSD/NVMe; %iowait is idle time, use PSI /proc/pressure/io. STUDY first, re-test Dec 22
+- [ ] FD limits: connections ≠ fds (JARs, CLOSE_WAIT); fix = systemctl edit → LimitNOFILE= then verify /proc/PID/limits; ENFILE vs EMFILE. Re-test Dec 22
+- [ ] ENOSPC causes besides inodes: wrong mount checked, thin pool, XFS project quota (user quota = EDQUOT, not ENOSPC). Re-test Dec 22
+- [ ] VM NAT checks: ip_forward, nat LIBVIRT_PRT MASQUERADE, FORWARD chains / Docker policy DROP; fix = virsh net-destroy/net-start default. Re-test before Dec 27
